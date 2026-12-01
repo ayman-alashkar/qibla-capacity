@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميل القبلة والسعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, factual, an architect's comparison sheet for a mosque committee
+   IDEA: a drafting sheet — the floor plan with every prayer place laid in
+   PICTURE: live plan of the hall, rows drawn person by person, two arrows (true qibla / chosen direction)
+   COLOUR and TYPE: paper white, ink, teal for the true qibla, coral for a deviated layout; IBM Plex Sans Arabic
+   LAYOUT: title + finding, plan beside the live numbers and controls, curve of capacity vs angle below */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#11161b);--paper:light-dark(#ffffff,#182028);--ink:light-dark(#16202a,#e8edf1);--mute:light-dark(#5d6a75,#9aa7b2);--line:light-dark(#d9dee2,#2b3742);--ok:light-dark(#0f7c86,#3cc3cf);--dev:light-dark(#d9482f,#ff7a63);--cell:light-dark(#e3f1f2,#1d3a3e);--celld:light-dark(#fbe3dd,#45261f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+#plan{width:100%;aspect-ratio:1/1;display:block}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.n{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
+.n b{display:block;font-size:clamp(28px,5vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.n span{font-size:13px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top button{flex:none}
+.n.ok b{color:var(--ok)}.n.dv b{color:var(--dev)}
+label{font-weight:600;display:block;margin:14px 0 6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--dev)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);direction:ltr}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.tog{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--ok)}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dims label{font-weight:400;font-size:14px;margin:0}
+.dims input{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:8px 4px 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-inline-end:6px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+h2{font-size:22px;margin:0 0 6px}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){#cells{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top"><h1 data-t="h1">كم مصلّيًا يكسب ميل القبلة؟</h1><button id="lang" aria-label="Language">English</button></div>
+  <p class="lede" id="lede">حرّك الزاوية وشاهد الصفوف تُعاد في القاعة مصلّيًا مصلّيًا، وقارن العدد بالقبلة الصحيحة.</p>
+</div>
+<div class="band grid" style="padding-top:0">
+  <div>
+    <div class="sheet"><svg id="plan" role="img" aria-label="مخطط القاعة والصفوف"></svg></div>
+    <div class="legend"><span><i style="border-color:var(--ok)"></i><span data-t="lgOk">القبلة الصحيحة</span></span><span><i style="border-color:var(--dev);border-top-style:dashed"></i><span data-t="lgDv">اتجاه الصفوف المختار</span></span></div>
+  </div>
+  <div>
+    <div class="nums">
+      <div class="n ok"><b id="nOk">–</b><span data-t="nOk">على القبلة الصحيحة</span></div>
+      <div class="n dv"><b id="nDv">–</b><span data-t="nDv">بالاتجاه المختار</span></div>
+      <div class="n"><b id="nDf">–</b><span id="nDfL">الفرق</span></div>
+    </div>
+    <label for="ang"><span data-t="ang">الانحراف عن القبلة:</span> <span id="angT"></span></label>
+    <input id="ang" type="range" min="-90" max="90" step="0.5" value="0" dir="ltr">
+    <div class="ends"><span data-t="eL">نحو الجدار الأيسر</span><span>0°</span><span data-t="eR">نحو الجدار الأيمن</span></div>
+    <div class="btns" id="pre">
+      <button data-d="0" data-t="b0">القبلة الصحيحة</button>
+      <button data-w="top" data-t="bT">نحو الجدار العلوي</button>
+      <button data-w="left" data-t="bL">نحو الجدار الأيسر</button>
+    </div>
+    <label class="tog"><input type="checkbox" id="cut"> <span data-t="cut">الزاوية المقطوعة كما في المخطط (غير مبنية)</span></label>
+    <details>
+      <summary data-t="sum">الأبعاد والفرضيات</summary>
+      <div class="dims">
+        <label><span data-t="W">عرض القاعة (م)</span><input id="W" type="number" step="0.1" value="9.6"></label>
+        <label><span data-t="D">عمق القاعة (م)</span><input id="D" type="number" step="0.1" value="10.4"></label>
+        <label><span data-t="pw">عرض المصلي في الصف (م)</span><input id="pw" type="number" step="0.05" value="0.6"></label>
+        <label><span data-t="pd">عمق الصف (م)</span><input id="pd" type="number" step="0.05" value="1.2"></label>
+        <label><span data-t="phi">ميل القبلة عن الجدار العلوي (°)</span><input id="phi" type="number" step="0.1" value="38.4"></label>
+        <label><span data-t="cut2">القطع: على الجدار العلوي / الأيسر (م)</span><input id="cut2" type="text" value="6.67 / 5.28"></label>
+      </div>
+    </details>
+  </div>
+</div>
+<div class="band" style="padding-top:0">
+  <h2 data-t="h2">السعة حسب زاوية الانحراف</h2>
+  <div class="sheet fig"><svg id="curve" aria-label="منحنى السعة"></svg></div>
+  <p class="note" data-t="meth">الحساب: تبدأ الصفوف من جدار جهة الصلاة إلى الخلف، ويُملأ كل صف بأكبر عدد من المصلين يتسع له كاملًا داخل الجدران، مع البحث عن أفضل موضع لبداية الصفوف. لم تُحسب الأعمدة ولا مكان الإمام. القيم الافتراضية مأخوذة من مخطط مسجد إيشيكاوا (القبلة 288.575°).</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={d:0,cut:false,L:'en'};
+const T={ar:{h1:'كم مصلّيًا يكسب ميل القبلة؟',lgOk:'القبلة الصحيحة',lgDv:'اتجاه الصفوف المختار',nOk:'على القبلة الصحيحة',nDv:'بالاتجاه المختار',ang:'الانحراف عن القبلة:',eL:'نحو الجدار الأيسر',eR:'نحو الجدار الأيمن',b0:'القبلة الصحيحة',bT:'نحو الجدار العلوي',bL:'نحو الجدار الأيسر',cut:'الزاوية المقطوعة كما في المخطط (غير مبنية)',sum:'الأبعاد والفرضيات',W:'عرض القاعة (م)',D:'عمق القاعة (م)',pw:'عرض المصلي في الصف (م)',pd:'عمق الصف (م)',phi:'ميل القبلة عن الجدار العلوي (°)',cut2:'القطع: على الجدار العلوي / الأيسر (م)',h2:'السعة حسب زاوية الانحراف',
+meth:'الحساب: تبدأ الصفوف من جدار جهة الصلاة إلى الخلف، ويُملأ كل صف بأكبر عدد من المصلين يتسع له كاملًا داخل الجدران، مع البحث عن أفضل موضع لبداية الصفوف. لم تُحسب الأعمدة ولا مكان الإمام. القيم الافتراضية مأخوذة من مخطط مسجد إيشيكاوا (القبلة 288.575°).',
+m:'م',diff:'الفرق',zero:'0° (القبلة الصحيحة)',toL:'نحو اليسار',toR:'نحو اليمين',btn:'English',lede:(o,n,a)=>`في هذه القاعة: ${o} مصلّيًا على القبلة الصحيحة، و${n} بالاتجاه المختار (انحراف ${a}°).`},
+en:{h1:'How many worshippers does tilting the qibla gain?',lgOk:'True qibla',lgDv:'Chosen row direction',nOk:'on the true qibla',nDv:'in the chosen direction',ang:'Deviation from qibla:',eL:'toward left wall',eR:'toward right wall',b0:'True qibla',bT:'Toward top wall',bL:'Toward left wall',cut:'Cut-off corner as in the plan (not built)',sum:'Dimensions and assumptions',W:'Hall width (m)',D:'Hall depth (m)',pw:'Width per worshipper (m)',pd:'Row depth (m)',phi:'Qibla angle from top wall (°)',cut2:'Cut: along top / left wall (m)',h2:'Capacity by deviation angle',
+meth:'Method: rows start at the wall faced in prayer and run backward; each row holds as many whole places as fit inside the walls, and the best starting offset for the rows is searched. Columns and the imam\'s place are not counted. Defaults are taken from the Ishikawa mosque plan (qibla 288.575°).',
+m:'m',diff:'Difference',zero:'0° (true qibla)',toL:'to the left',toR:'to the right',btn:'العربية',lede:(o,n,a)=>`In this hall: ${o} worshippers on the true qibla, ${n} in the chosen direction (${a}° deviation).`}};
+const t=k=>T[S.L][k];
+function lang(){document.documentElement.lang=S.L;document.documentElement.dir=S.L==='ar'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.getElementById('lang').textContent=t('btn');document.title=S.L==='ar'?'ميل القبلة والسعة':'Qibla tilt and capacity';}
+const val=id=>parseFloat($(id).value);
+function P(){
+  const W=val('W')||9.6,D=val('D')||10.4,pw=val('pw')||0.6,pd=val('pd')||1.2,phi=isFinite(val('phi'))?val('phi'):38.4;
+  const c=$('cut2').value.split('/').map(Number);const cx=Math.min(c[0]||0,W),cy=Math.min(c[1]||0,D);
+  const poly=S.cut&&cx>0&&cy>0?[[cx,0],[W,0],[W,D],[0,D],[0,cy]]:[[0,0],[W,0],[W,D],[0,D]];
+  return{W,D,pw,pd,phi,poly};
+}
+const dir=a=>{const r=a*Math.PI/180;return[-Math.sin(r),-Math.cos(r)]};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+function vrange(poly,uu,q,r){
+  const n=poly.length;let cx=0,cy=0;poly.forEach(p=>{cx+=p[0]/n;cy+=p[1]/n});
+  let lo=-1e9,hi=1e9;const p0=[uu*q[0],uu*q[1]];
+  for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];let nn=[-(b[1]-a[1]),b[0]-a[0]];
+    if(nn[0]*(cx-a[0])+nn[1]*(cy-a[1])<0)nn=[-nn[0],-nn[1]];
+    const k=dot(nn,[p0[0]-a[0],p0[1]-a[1]]),m=dot(nn,r);
+    if(Math.abs(m)<1e-12){if(k<-1e-9)return[1,0];continue}
+    const v=-k/m;if(m>0)lo=Math.max(lo,v);else hi=Math.min(hi,v)}
+  return[lo,hi];
+}
+function count(p,alpha,N){
+  const q=dir(alpha),r=[-q[1],q[0]];const U=p.poly.map(x=>dot(x,q));const umin=Math.min(...U),umax=Math.max(...U);
+  let best={n:-1};
+  for(let s=0;s<N;s++){const off=s*p.pd/N;let u=umax-off,tot=0,rows=[];
+    while(u-p.pd>=umin-1e-6){const a=vrange(p.poly,u-p.pd,q,r),b=vrange(p.poly,u,q,r);
+      const lo=Math.max(a[0],b[0]),hi=Math.min(a[1],b[1]);const k=hi>lo?Math.floor((hi-lo)/p.pw+1e-9):0;
+      rows.push({u,lo,hi,k});tot+=k;u-=p.pd}
+    if(tot>best.n)best={n:tot,rows,q,r}}
+  return best;
+}
+function plan(p,res,alpha){
+  const s=$('plan'),pad=1.4,vw=p.W+2*pad,vh=p.D+2*pad,sz=Math.max(vw,vh);
+  s.setAttribute('viewBox',`${-pad-(sz-vw)/2} ${-pad-(sz-vh)/2} ${sz} ${sz}`);
+  const pt=(u,v)=>[u*res.q[0]+v*res.r[0],u*res.q[1]+v*res.r[1]];
+  const dev=Math.abs(S.d)>0.25;let cells='';
+  res.rows.forEach(rw=>{const st=rw.lo+(rw.hi-rw.lo-rw.k*p.pw)/2;
+    for(let i=0;i<rw.k;i++){const v0=st+i*p.pw+0.04,v1=st+(i+1)*p.pw-0.04,u0=rw.u-p.pd+0.1,u1=rw.u-0.08;
+      const c=[pt(u1,v0),pt(u1,v1),pt(u0,v1),pt(u0,v0)].map(x=>x.map(z=>z.toFixed(3)).join(',')).join(' ');
+      const h=pt(u1-0.2,(v0+v1)/2);
+      cells+=`<polygon points="${c}" fill="var(${dev?'--celld':'--cell'})" stroke="var(${dev?'--dev':'--ok'})" stroke-width=".025"/><circle cx="${h[0].toFixed(3)}" cy="${h[1].toFixed(3)}" r=".1" fill="var(${dev?'--dev':'--ok'})"/>`}});
+  const wall=p.poly.map(x=>x.join(',')).join(' '),C=[p.W/2,p.D/2];
+  const arrow=(a,col,dash)=>{const d=dir(a),L=Math.min(p.W,p.D)*0.42,e=[C[0]+d[0]*L,C[1]+d[1]*L],n=[-d[1],d[0]],h=0.45;
+    return `<line x1="${C[0]}" y1="${C[1]}" x2="${e[0]}" y2="${e[1]}" stroke="var(${col})" stroke-width=".12" ${dash?'stroke-dasharray=".35 .25"':''} stroke-linecap="round"/><polygon points="${e[0]+d[0]*h},${e[1]+d[1]*h} ${e[0]+n[0]*h*.6},${e[1]+n[1]*h*.6} ${e[0]-n[0]*h*.6},${e[1]-n[1]*h*.6}" fill="var(${col})"/>`};
+  const full=`${0},${0} ${p.W},0 ${p.W},${p.D} 0,${p.D}`;
+  s.innerHTML=`<polygon points="${full}" fill="none" stroke="var(--line)" stroke-width=".05" stroke-dasharray=".2 .2"/><polygon points="${wall}" fill="var(--paper)" stroke="var(--ink)" stroke-width=".18" stroke-linejoin="round"/><g id="cells">${cells}</g>${arrow(p.phi,'--ok',false)}${dev?arrow(alpha,'--dev',true):''}
+  <text x="${p.W/2}" y="${-0.5}" text-anchor="middle" font-size=".5" fill="var(--mute)">${p.W} ${t('m')}</text><text x="${-0.5}" y="${p.D/2}" text-anchor="middle" font-size=".5" fill="var(--mute)" transform="rotate(-90 ${-0.5} ${p.D/2})">${p.D} ${t('m')}</text>`;
+}
+let curveData=null;
+function curve(p){
+  const s=$('curve'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  if(!curveData){curveData=[];for(let d=-90;d<=90;d+=1)curveData.push([d,count(p,p.phi+d,20).n])}
+  const ml=W<520?30:44,mr=12,mt=14,mb=34,xs=d=>ml+(d+90)/180*(W-ml-mr);
+  const ys=curveData.map(x=>x[1]),ymax=Math.max(...ys)*1.08,ymin=Math.min(...ys)*0.85,yy=v=>mt+(1-(v-ymin)/(ymax-ymin))*(H-mt-mb);
+  const X=d=>xs(-d);
+  let g='';const step=W<520?45:15;
+  for(let d=-90;d<=90;d+=step)g+=`<line x1="${xs(d)}" x2="${xs(d)}" y1="${mt}" y2="${H-mb}" stroke="var(--line)"/><text x="${xs(d)}" y="${H-mb+18}" font-size="12" text-anchor="middle" fill="var(--mute)">${Math.abs(d)}°</text>`;
+  const t=[ymin,(ymin+ymax)/2,ymax].map(Math.round);t.forEach(v=>g+=`<text x="${ml-6}" y="${yy(v)+4}" font-size="12" text-anchor="end" fill="var(--mute)" direction="ltr">${v}</text>`);
+  const path=curveData.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+','+yy(x[1]).toFixed(1)).join('');
+  const base=curveData.find(x=>x[0]===0)[1];
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${yy(base)}" y2="${yy(base)}" stroke="var(--ok)" stroke-width="1.5"/><path d="${path}" fill="none" stroke="var(--dev)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  const cur=curveData.reduce((a,b)=>Math.abs(b[0]-S.d)<Math.abs(a[0]-S.d)?b:a);
+  g+=`<circle cx="${X(S.d)}" cy="${yy(cur[1])}" r="6" fill="var(--dev)" stroke="var(--paper)" stroke-width="2"/>`;
+  s.innerHTML=g;
+}
+function render(){
+  const p=P(),alpha=p.phi+S.d;
+  const ok=count(p,p.phi,120).n,res=count(p,alpha,120);
+  plan(p,res,alpha);
+  $('nOk').textContent=ok;$('nDv').textContent=res.n;
+  const df=res.n-ok;$('nDf').textContent=(df>0?'+':'')+df;
+  $('nDfL').textContent=ok?`${t('diff')} (${df>0?'+':''}${Math.round(df/ok*100)}%)`:t('diff');
+  const a=Math.abs(S.d);$('angT').textContent=a<0.25?t('zero'):`${a.toFixed(1)}° ${S.d>0?t('toL'):t('toR')}`;
+  $('ang').value=-S.d;
+  document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(target(b,p)-S.d)<0.3)));
+  $('lede').textContent=t('lede')(ok,res.n,a.toFixed(1));
+  curve(p);
+}
+const target=(b,p)=>b.dataset.w==='top'?-p.phi:b.dataset.w==='left'?90-p.phi:0;
+$('ang').addEventListener('input',e=>{S.d=-parseFloat(e.target.value);render()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.d=target(b,P());render()});
+$('cut').addEventListener('change',e=>{S.cut=e.target.checked;curveData=null;render()});
+['W','D','pw','pd','phi','cut2'].forEach(id=>$(id).addEventListener('change',()=>{curveData=null;render()}));
+const ro=new ResizeObserver(()=>curve(P()));ro.observe($('curve'));
+$('lang').addEventListener('click',()=>{S.L=S.L==='ar'?'en':'ar';lang();render()});
+lang();render();
+}
+</script>
+</body>
+</html>
